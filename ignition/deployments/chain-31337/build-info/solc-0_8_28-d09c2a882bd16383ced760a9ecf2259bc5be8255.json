@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-d09c2a882bd16383ced760a9ecf2259bc5be8255",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.11.0"
+  },
+  "userSourceNameMap": {
+    "contracts/LostFound.sol": "project/contracts/LostFound.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/LostFound.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.28;\r\n\r\ncontract LostFound {\r\n\r\n    // Item Status\r\n    enum Status {\r\n        Lost,\r\n        Found,\r\n        Returned\r\n    }\r\n\r\n    // Structure for each item\r\n    struct Item {\r\n        uint256 id;\r\n        address owner;\r\n        address finder;\r\n        string itemName;\r\n        string description;\r\n        string location;\r\n        string date;\r\n        string imageCID;\r\n        Status status;\r\n    }\r\n\r\n    // Counter for unique IDs\r\n    uint256 public itemCount = 0;\r\n\r\n    // Mapping to store items\r\n    mapping(uint256 => Item) public items;\r\n\r\n    // Events\r\n    event ItemReported(\r\n        uint256 id,\r\n        address owner,\r\n        string itemName\r\n    );\r\n\r\n    event ItemFound(\r\n        uint256 id,\r\n        address finder\r\n    );\r\n\r\n    event ItemReturned(\r\n        uint256 id\r\n    );\r\n\r\n    // -------------------------------------------------\r\n    // Report a Lost Item\r\n    // -------------------------------------------------\r\n    function reportLostItem(\r\n        string memory _itemName,\r\n        string memory _description,\r\n        string memory _location,\r\n        string memory _date,\r\n        string memory _imageCID\r\n    ) public {\r\n\r\n        itemCount++;\r\n\r\n        items[itemCount] = Item({\r\n            id: itemCount,\r\n            owner: msg.sender,\r\n            finder: address(0),\r\n            itemName: _itemName,\r\n            description: _description,\r\n            location: _location,\r\n            date: _date,\r\n            imageCID: _imageCID,\r\n            status: Status.Lost\r\n        });\r\n\r\n        emit ItemReported(\r\n            itemCount,\r\n            msg.sender,\r\n            _itemName\r\n        );\r\n    }\r\n\r\n    // -------------------------------------------------\r\n    // Mark Item as Found\r\n    // -------------------------------------------------\r\n    function markItemFound(uint256 _id) public {\r\n\r\n        require(_id > 0 && _id <= itemCount, \"Invalid Item ID\");\r\n\r\n        Item storage item = items[_id];\r\n\r\n        require(item.status == Status.Lost, \"Item is not lost\");\r\n\r\n        require(item.owner != msg.sender, \"Owner cannot mark own item\");\r\n\r\n        item.finder = msg.sender;\r\n        item.status = Status.Found;\r\n\r\n        emit ItemFound(_id, msg.sender);\r\n    }\r\n\r\n    // -------------------------------------------------\r\n    // Confirm Item Return\r\n    // -------------------------------------------------\r\n    function confirmReturn(uint256 _id) public {\r\n\r\n        require(_id > 0 && _id <= itemCount, \"Invalid Item ID\");\r\n\r\n        Item storage item = items[_id];\r\n\r\n        require(msg.sender == item.owner, \"Only owner can confirm\");\r\n\r\n        require(item.status == Status.Found, \"Item is not found\");\r\n\r\n        item.status = Status.Returned;\r\n\r\n        emit ItemReturned(_id);\r\n    }\r\n\r\n}"
+      }
+    }
+  }
+}
