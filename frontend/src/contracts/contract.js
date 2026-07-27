@@ -1,25 +1,23 @@
 import { ethers } from "ethers";
 import LostFound from "./LostFound.json";
 
+export const contractAddress = "0xd7A33CC96b2fe8d17b2a6D470cC6bbbA2DFf346A";
 
-export const contractAddress = "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9";
+export async function getContract() {
+    if (!window.ethereum) {
+        alert("Please install MetaMask");
+        return;
+    }
 
+    const provider = new ethers.BrowserProvider(window.ethereum);
 
-export async function getContract(){
-
-    const provider = new ethers.BrowserProvider(
-        window.ethereum
-    );
+    await provider.send("eth_requestAccounts", []);
 
     const signer = await provider.getSigner();
 
-
-    const contract = new ethers.Contract(
+    return new ethers.Contract(
         contractAddress,
         LostFound.abi,
         signer
     );
-
-
-    return contract;
 }
